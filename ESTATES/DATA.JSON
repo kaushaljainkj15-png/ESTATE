@@ -1,0 +1,36 @@
+{
+  "Narsinghpur": {
+    "Gadarwara": {
+      "Patlon Road Par (Ward-1)": {
+        "Residential": 4600,
+        "Commercial": 7000,
+        "Agriculture": 579.2
+      },
+      "Sangam Road Par (Ward-1)": {
+        "Residential": 3800,
+        "Commercial": 5800,
+        "Agriculture": 579.2
+      },
+      "Station Se Palotan Ganj Wali Road Par (Ward-1)": {
+        "Residential": 13600,
+        "Commercial": 20400,
+        "Agriculture": 907.2
+      },
+      "Bijaseni Mandir Chouraha Se Chichli Road (Ward-2)": {
+        "Residential": 4600,
+        "Commercial": 7000,
+        "Agriculture": 288.0
+      },
+      "PWD Rest House Se Chichli Railway Phatak (Ward-2)": {
+        "Residential": 9000,
+        "Commercial": 13500,
+        "Agriculture": 907.2
+      },
+      "Chhipa/Rathi Tigadda Se Jhanda Chouk (Ward-9)": {
+        "Residential": 55200,
+        "Commercial": 82800,
+        "Agriculture": 907.2
+      }
+    }
+  }
+}

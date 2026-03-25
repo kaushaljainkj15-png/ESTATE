@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MP Property Registration & Stamp Duty Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-800">
+
+    <header class="bg-indigo-900 text-white shadow-md border-b-4 border-yellow-500">
+        <div class="max-w-5xl mx-auto px-4 py-5 flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">MP Registry Calculator</h1>
+                <p class="text-indigo-200 text-sm mt-1">Official Guideline Value & Fee Estimator</p>
+            </div>
+            <div class="hidden sm:block bg-indigo-800 border border-indigo-700 px-4 py-2 rounded shadow-inner">
+                <span class="text-xs text-indigo-300 block uppercase tracking-wider">Standard Rate</span>
+                <span class="font-bold text-sm">10.5% Total (7.5% + 3%)</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-lg font-semibold text-gray-800">Property Details</h2>
+                <span id="loadingBadge" class="hidden text-xs font-semibold bg-blue-100 text-blue-700 px-2 py-1 rounded-full">Fetching Data...</span>
+            </div>
+            
+            <form id="calculatorForm" class="p-6 space-y-5">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">District</label>
+                        <select id="district" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-gray-50 p-2.5 border" onchange="loadTehsils()">
+                            <option value="">Select District</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Tehsil</label>
+                        <select id="tehsil" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-gray-50 p-2.5 border disabled:opacity-50" onchange="loadAreas()" disabled>
+                            <option value="">Select Tehsil</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Ward / Area / Road</label>
+                    <select id="area" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-gray-50 p-2.5 border disabled:opacity-50" onchange="unlockDetails()" disabled>
+                        <option value="">Select Area</option>
+                    </select>
+                </div>
+
+                <hr class="border-gray-100">
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Property Type</label>
+                        <select id="propType" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2.5 border disabled:bg-gray-100 disabled:opacity-50" disabled onchange="liveCalculate()">
+                            <option value="Residential">Residential</option>
+                            <option value="Commercial">Commercial</option>
+                            <option value="Agriculture">Agriculture</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Size (Sq. Meters)</label>
+                        <input type="number" id="propSize" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2.5 border disabled:bg-gray-100 disabled:opacity-50" placeholder="e.g. 150" disabled oninput="liveCalculate()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Deal Value (₹)</label>
+                        <input type="number" id="dealValue" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-2.5 border disabled:bg-gray-100 disabled:opacity-50" placeholder="Actual amount" disabled oninput="liveCalculate()">
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+        <div class="lg:col-span-5 relative">
+            <div id="resultsCard" class="bg-indigo-900 rounded-xl shadow-lg text-white overflow-hidden sticky top-8 opacity-50 transition-opacity duration-300">
+                <div class="px-6 py-5 border-b border-indigo-800">
+                    <h3 class="text-lg font-semibold flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Calculation Summary
+                    </h3>
+                </div>
+                
+                <div class="p-6 space-y-4 text-sm">
+                    <div class="flex justify-between items-center text-indigo-200">
+                        <span>Guideline Rate (<span id="lblPropType">Type</span>)</span>
+                        <span id="outRate" class="font-medium text-white">₹ 0 / sqm</span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center text-indigo-200">
+                        <span>Total Guideline Value</span>
+                        <span id="outGuideline" class="font-medium text-white">₹ 0</span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center text-indigo-200">
+                        <span>Deal Value</span>
+                        <span id="outDeal" class="font-medium text-white">₹ 0</span>
+                    </div>
+
+                    <div class="bg-indigo-800 p-3 rounded-lg border border-indigo-700 mt-2">
+                        <div class="flex justify-between items-center font-semibold">
+                            <span class="text-yellow-400 text-xs uppercase tracking-wider">Final Taxable Value (Max)</span>
+                            <span id="outTaxable" class="text-yellow-400 text-base">₹ 0</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-indigo-200">Stamp Duty (7.5%)</span>
+                            <span id="outStamp" class="font-medium">₹ 0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-indigo-200">Registration Fee (3%)</span>
+                            <span id="outReg" class="font-medium">₹ 0</span>
+                        </div>
+                    </div>
+
+                    <hr class="border-indigo-700">
+
+                    <div class="flex justify-between items-end pt-2">
+                        <span class="font-bold text-lg">Total Payable</span>
+                        <span id="outTotal" class="font-bold text-3xl text-green-400">₹ 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="max-w-5xl mx-auto px-4 py-8 text-center border-t border-gray-200 mt-8">
+        <p class="text-xs text-gray-500">
+            <strong>Disclaimer:</strong> This calculator is for informational purposes only. Actual charges may vary based on minor municipal cess, specific ownership concessions, and final assessment by the local Sub-Registrar via the SAMPADA portal.
+        </p>
+        <p class="text-xs text-gray-400 mt-2">Data Last Updated: March 2026</p>
+    </footer>
+
+    <script>
+        // Core Logic
+        let dataset = {};
+
+        // Format currency natively
+        const formatINR = (num) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(num);
+
+        // Fetch data gracefully
+        async function initializeApp() {
+            const loader = document.getElementById('loadingBadge');
+            loader.classList.remove('hidden');
+            
+            try {
+                // In local environments, fetch('data.json') might fail due to CORS.
+                // Using dynamic fetch, falling back to a hardcoded string if fetch fails.
+                const response = await fetch('data.json');
+                dataset = await response.json();
+            } catch (error) {
+                console.warn("Failed to load local data.json, loading embedded fallback data.");
+                // Fallback exact data from PDF requirement
+                dataset = {
+                    "Narsinghpur": {
+                        "Gadarwara": {
+                            "Patlon Road Par (Ward-1)": { "Residential": 4600, "Commercial": 7000, "Agriculture": 579.2 },
+                            "Sangam Road Par (Ward-1)": { "Residential": 3800, "Commercial": 5800, "Agriculture": 579.2 },
+                            "Station Se Palotan Ganj Wali Road Par (Ward-1)": { "Residential": 13600, "Commercial": 20400, "Agriculture": 907.2 },
+                            "Bijaseni Mandir Chouraha Se Chichli Road (Ward-2)": { "Residential": 4600, "Commercial": 7000, "Agriculture": 288.0 },
+                            "PWD Rest House Se Chichli Railway Phatak (Ward-2)": { "Residential": 9000, "Commercial": 13500, "Agriculture": 907.2 },
+                            "Chhipa/Rathi Tigadda Se Jhanda Chouk (Ward-9)": { "Residential": 55200, "Commercial": 82800, "Agriculture": 907.2 }
+                        }
+                    }
+                };
+            }
+            
+            loader.classList.add('hidden');
+            populateDistricts();
+        }
+
+        // UI Interactions
+        function populateDistricts() {
+            const distSelect = document.getElementById('district');
+            Object.keys(dataset).forEach(dist => {
+                distSelect.innerHTML += `<option value="${dist}">${dist}</option>`;
+            });
+        }
+
+        function loadTehsils() {
+            const dist = document.getElementById('district').value;
+            const tehsilSelect = document.getElementById('tehsil');
+            tehsilSelect.innerHTML = '<option value="">Select Tehsil</option>';
+            
+            if (dist) {
+                Object.keys(dataset[dist]).forEach(tehsil => {
+                    tehsilSelect.innerHTML += `<option value="${tehsil}">${tehsil}</option>`;
+                });
+                tehsilSelect.disabled = false;
+            } else {
+                tehsilSelect.disabled = true;
+                document.getElementById('area').disabled = true;
+            }
+            resetOutputs();
+        }
+
+        function loadAreas() {
+            const dist = document.getElementById('district').value;
+            const tehsil = document.getElementById('tehsil').value;
+            const areaSelect = document.getElementById('area');
+            areaSelect.innerHTML = '<option value="">Select Area</option>';
+            
+            if (tehsil) {
+                Object.keys(dataset[dist][tehsil]).forEach(area => {
+                    areaSelect.innerHTML += `<option value="${area}">${area}</option>`;
+                });
+                areaSelect.disabled = false;
+            } else {
+                areaSelect.disabled = true;
+            }
+            resetOutputs();
+        }
+
+        function unlockDetails() {
+            const area = document.getElementById('area').value;
+            const inputs = ['propType', 'propSize', 'dealValue'];
+            
+            if (area) {
+                inputs.forEach(id => document.getElementById(id).disabled = false);
+                document.getElementById('resultsCard').classList.remove('opacity-50');
+                liveCalculate();
+            } else {
+                inputs.forEach(id => document.getElementById(id).disabled = true);
+                document.getElementById('resultsCard').classList.add('opacity-50');
+                resetOutputs();
+            }
+        }
+
+        function resetOutputs() {
+            document.getElementById('outRate').innerText = '₹ 0 / sqm';
+            ['outGuideline', 'outDeal', 'outTaxable', 'outStamp', 'outReg', 'outTotal'].forEach(id => {
+                document.getElementById(id).innerText = '₹ 0';
+            });
+        }
+
+        // Strict MP Calculation Logic
+        function liveCalculate() {
+            const dist = document.getElementById('district').value;
+            const tehsil = document.getElementById('tehsil').value;
+            const area = document.getElementById('area').value;
+            const pType = document.getElementById('propType').value;
+            const pSize = parseFloat(document.getElementById('propSize').value) || 0;
+            const dealVal = parseFloat(document.getElementById('dealValue').value) || 0;
+
+            if (!area) return;
+
+            // 1. Get Rate
+            const rate = dataset[dist][tehsil][area][pType];
+            document.getElementById('lblPropType').innerText = pType;
+            document.getElementById('outRate').innerText = formatINR(rate) + ' / sqm';
+
+            // 2. Guideline vs Deal Value (The MAX rule)
+            const guideValue = rate * pSize;
+            const taxableValue = Math.max(guideValue, dealVal);
+
+            // 3. Tax Calculation
+            const stampDuty = taxableValue * 0.075; // 7.5%
+            const regFee = taxableValue * 0.030;    // 3.0%
+            const totalCost = stampDuty + regFee;
+
+            // 4. Paint UI
+            document.getElementById('outGuideline').innerText = formatINR(guideValue);
+            document.getElementById('outDeal').innerText = formatINR(dealVal);
+            document.getElementById('outTaxable').innerText = formatINR(taxableValue);
+            document.getElementById('outStamp').innerText = formatINR(stampDuty);
+            document.getElementById('outReg').innerText = formatINR(regFee);
+            document.getElementById('outTotal').innerText = formatINR(totalCost);
+        }
+
+        // Boot
+        window.onload = initializeApp;
+    </script>
+</body>
+</html>
